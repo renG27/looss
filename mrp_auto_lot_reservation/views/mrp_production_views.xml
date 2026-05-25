@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_production_form_view_inherit_auto_lot" model="ir.ui.view">
+        <field name="name">mrp.production.form.inherit.auto.lot</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_assign']" position="after">
+                <button name="action_auto_assign_lots" 
+                        string="Assign Available" 
+                        type="object" 
+                        class="oe_highlight" 
+                        attrs="{'invisible': [('state', 'in', ('draft', 'done', 'cancel'))]}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_server_mrp_batch_spb_only" model="ir.actions.server">
+        <field name="name">Batch: Assign &amp; SPB Saja</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+            if records:
+                action = records.with_context(batch_action='spb_only').action_auto_assign_lots()
+        </field>
+    </record>
+
+    <record id="action_server_mrp_batch_both" model="ir.actions.server">
+        <field name="name">Batch: Assign, SPB &amp; PR</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+            if records:
+                action = records.with_context(batch_action='both').action_auto_assign_lots()
+        </field>
+    </record>
+</odoo>
